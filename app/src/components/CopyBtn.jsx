@@ -14,6 +14,16 @@ export const verseText = (v) => v.w.map((w) => w[0]).join(" ").replace(/־ /g, "
 export async function verseWithRef(k, v) {
   const books = await loadBooks(); return `${verseText(v)}\n— ${refLabel(books, k, getState().settings.lang)}`;
 }
+// "3–5" for a run, "3, 7, 9–10" otherwise
+export function refList(nums) {
+  const runs = []; nums.forEach((n) => { const r = runs[runs.length - 1]; if (r && n === r[1] + 1) r[1] = n; else runs.push([n, n]); });
+  return runs.map(([a, b]) => (a === b ? `${a}` : `${a}–${b}`)).join(", ");
+}
+export async function versesWithRef(s, verses, nums) {
+  const books = await loadBooks(); const c = books.chapters[s - 1]; const b = books.books[c.b - 1];
+  const en = getState().settings.lang === "en"; const pick = verses.filter((v) => nums.includes(v.a));
+  return pick.map((v) => `${v.a} ${verseText(v)}`).join("\n") + `\n— ${en ? b.en : b.ru} ${c.c}:${refList(nums)}`;
+}
 export async function chapterWithRef(s, verses) {
   const books = await loadBooks(); const c = books.chapters[s - 1]; const b = books.books[c.b - 1];
   const en = getState().settings.lang === "en";

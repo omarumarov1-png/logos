@@ -57,6 +57,8 @@ export function Divider() {
 }
 
 // end of verse: a small cross + the verse number in Greek numerals
-export function AyahEnd({ n }) {
-  return <span className="ayah-end" aria-label={`verse ${n}`}><span className="sof">✠</span><span className="vnum">{toHeb(n)}</span></span>;
+export function AyahEnd({ n, onPick, picked }) {
+  const kids = <><span className="sof">✠</span><span className="vnum">{toHeb(n)}</span></>;
+  if (!onPick) return <span className="ayah-end" aria-label={`verse ${n}`}>{kids}</span>;
+  return <button type="button" className={"ayah-end pick" + (picked ? " on" : "")} aria-pressed={!!picked} aria-label={`verse ${n}`} onClick={(e) => { e.stopPropagation(); onPick(n); }}>{kids}</button>;
 }

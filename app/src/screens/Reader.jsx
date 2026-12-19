@@ -6,7 +6,8 @@ import { SurahBanner, Star8, toHeb, Divider } from "../components/Ornaments";
 import { loadChapter, loadChapterStats } from "../data";
 import { setLastRead, setSetting, useStore } from "../store";
 import { t } from "../i18n";
-import CopyBtn, { chapterWithRef } from "../components/CopyBtn";
+import CopyBtn, { chapterWithRef, versesWithRef } from "../components/CopyBtn";
+import PickBar from "../components/PickBar";
 const pct = (stat, known) => { let n = 0; for (const id in stat.c) if (known[id]) n += stat.c[id]; return n / stat.t; };
 
 // New Testament in its four traditional sections → books → chapter grid
@@ -32,7 +33,9 @@ export function SurahList({ data, go }) {
 export function Surah({ data, s, v, go }) {
   const [d, setD] = useState(null); const st = useStore();
   const { books, chapters, parashot } = data.books; const c = chapters[s - 1]; const b = books[c.b - 1]; const en = st.settings.lang === "en";
-  useEffect(() => { setD(null); loadChapter(s).then(setD); }, [s]);
+  const [sel, setSel] = useState(() => new Set());   // verses picked for copying (tap a verse number)
+  const onPick = (a) => setSel((p) => { const n = new Set(p); if (n.has(a)) n.delete(a); else n.add(a); return n; });
+  useEffect(() => { setD(null); setSel(new Set()); loadChapter(s).then(setD); }, [s]);
   useEffect(() => {   // remember the verse at the top of the screen for "continue reading"
     if (!d) return; setLastRead(s, v || 1);
     let tm = null; const f = () => { clearTimeout(tm); tm = setTimeout(() => {
@@ -62,12 +65,13 @@ export function Surah({ data, s, v, go }) {
       </div>
       <p className="hint">{t("tapWord")}</p>
       {view === "text"
-        ? <div className="mushaf page-text"><ChapterText s={s} verses={d.v} lemmasById={data.byId} target={v} starts={starts} firstOfBook={c.c === 1} renderStart={parStart} /></div>
+        ? <div className="mushaf page-text"><ChapterText s={s} verses={d.v} lemmasById={data.byId} target={v} starts={starts} firstOfBook={c.c === 1} renderStart={parStart} sel={sel} onPick={onPick} /></div>
         : <div className="mushaf">{d.v.map((x) => (
           <div key={x.a} id={`ay-${x.a}`} className={v === x.a ? "playing" : ""}>
             {starts[x.a] && parStart(starts[x.a])}
-            <Ayah k={`${s}:${x.a}`} ayah={x} lemmasById={data.byId} size={1.5} plain showTr={st.settings.showTr} />
+            <Ayah k={`${s}:${x.a}`} ayah={x} lemmasById={data.byId} size={1.5} plain showTr={st.settings.showTr} onPick={onPick} picked={sel.has(x.a)} />
           </div>))}</div>}
+      <PickBar n={sel.size} get={() => versesWithRef(s, d.v, [...sel].sort((x, y) => x - y))} onClear={() => setSel(new Set())} />
       <Divider />
       <div className="reader-nav">
         {s > 1 && <button className="btn ghost" onClick={() => go(`read/${s - 1}`)}>← {t("chapter")} {chapters[s - 2].c}</button>}
