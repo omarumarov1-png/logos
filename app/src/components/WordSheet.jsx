@@ -6,7 +6,8 @@ import { canSpeak } from "../audio";
 import { ayahTr, cleanGloss, meaning, t } from "../i18n";
 import TrText from "./TrText";
 import { useStore } from "../store";
-export default function WordSheet({ w, lemma, verse, vnum, onClose }) {
+import CopyBtn, { verseText, verseWithRef } from "./CopyBtn";
+export default function WordSheet({ w, lemma, verse, vnum, vkey, onClose }) {
   const st = useStore();
   return createPortal(
     <div className="sheet-wrap" onClick={onClose}>
@@ -24,6 +25,7 @@ export default function WordSheet({ w, lemma, verse, vnum, onClose }) {
           </div>
         ) : null}
         {verse && ayahTr(verse) && <p className="sheet-tr"><TrText text={ayahTr(verse)} n={vnum} /></p>}
+        {verse && <div className="sheet-copy"><CopyBtn get={() => (vkey ? verseWithRef(vkey, verse) : verseText(verse))} label={st.settings.lang === "en" ? "Copy verse" : "Копировать стих"} /></div>}
         <button className="btn ghost" onClick={onClose}>OK</button>
       </div>
     </div>, document.body);

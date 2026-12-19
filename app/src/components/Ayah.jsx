@@ -26,7 +26,7 @@ export default function Ayah({ k, ayah, highlight = -1, lemmasById, showTr = tru
         <AyahEnd n={+k.split(":")[1]} />
       </div>
       {showTr && tr && <p className="tr"><TrText text={tr} /></p>}
-      {sheet && <WordSheet w={sheet.w} lemma={sheet.w[3] && lemmasById[sheet.w[3]]} verse={ayah} vnum={+k.split(":")[1]} onClose={() => setSheet(null)} />}
+      {sheet && <WordSheet w={sheet.w} lemma={sheet.w[3] && lemmasById[sheet.w[3]]} verse={ayah} vnum={+k.split(":")[1]} vkey={k} onClose={() => setSheet(null)} />}
       {showTr && tr && !plain && <p className="src">{t("trSrc")}</p>}
     </div>
   );

@@ -41,7 +41,7 @@ export default function ChapterText({ s, verses, lemmasById, target, starts, fir
           </section>
         );
       })}
-      {sheet && <WordSheet w={sheet.w} lemma={sheet.w[3] && lemmasById[sheet.w[3]]} verse={sheet.v} vnum={sheet.v.a} onClose={() => setSheet(null)} />}
+      {sheet && <WordSheet w={sheet.w} lemma={sheet.w[3] && lemmasById[sheet.w[3]]} verse={sheet.v} vnum={sheet.v.a} vkey={`${s}:${sheet.v.a}`} onClose={() => setSheet(null)} />}
     </div>
   );
 }

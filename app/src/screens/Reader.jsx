@@ -6,6 +6,7 @@ import { SurahBanner, Star8, toHeb, Divider } from "../components/Ornaments";
 import { loadChapter, loadChapterStats } from "../data";
 import { setLastRead, setSetting, useStore } from "../store";
 import { t } from "../i18n";
+import CopyBtn, { chapterWithRef } from "../components/CopyBtn";
 const pct = (stat, known) => { let n = 0; for (const id in stat.c) if (known[id]) n += stat.c[id]; return n / stat.t; };
 
 // New Testament in its four traditional sections → books → chapter grid
@@ -57,6 +58,7 @@ export function Surah({ data, s, v, go }) {
         <div className="seg">{[["text", t("viewText")], ["words", t("viewWords")]].map(([k, l]) => <button key={k} aria-pressed={view === k} onClick={() => setSetting("view", k)}>{l}</button>)}</div>
         <button className={"chip-toggle" + (st.settings.showTr ? " on" : "")} onClick={() => setSetting("showTr", !st.settings.showTr)}>{t("trShow")}</button>
         {view === "words" && <button className={"chip-toggle" + (st.settings.gloss ? " on" : "")} onClick={() => setSetting("gloss", !st.settings.gloss)}>{t("glossShow")}</button>}
+        <CopyBtn get={() => chapterWithRef(s, d.v)} />
       </div>
       <p className="hint">{t("tapWord")}</p>
       {view === "text"
