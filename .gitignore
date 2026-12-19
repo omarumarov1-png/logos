@@ -4,3 +4,4 @@ app/dist/
 pipeline/raw/
 pipeline/tagnt_byz.json
 .DS_Store
+pipeline/psalms_lem.json

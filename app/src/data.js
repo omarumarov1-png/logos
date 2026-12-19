@@ -1,5 +1,5 @@
 // Static data shipped with the app (built by pipeline/ from STEPBible TAGNT Byzantine text + Synodal + KJV).
-// Word tuple: [hebrew, translit, english gloss, lemmaRank (0 = rare), "affix,ids"]. Verse key "s:a" = global chapter s (1..260) : verse a.
+// Word tuple: [hebrew, translit, english gloss, lemmaRank (0 = rare), "affix,ids"]. Verse key "s:a" = global chapter s (1..411; 261+ = Psalter) : verse a.
 const BASE = import.meta.env.BASE_URL;
 const cache = {};
 const get = (p) => (cache[p] ||= fetch(BASE + p).then((r) => { if (!r.ok) throw new Error(p); return r.json(); }));
@@ -7,7 +7,7 @@ const get = (p) => (cache[p] ||= fetch(BASE + p).then((r) => { if (!r.ok) throw 
 export const loadLemmas = () => get("data/lemmas.json");      // {lemmas:[{id,ar,pos,count,ru,en,forms,ex}], counts, totalWords}
 export const loadExamples = () => get("data/examples.json");
 export const loadBooks = () => get("data/books.json");        // {books, chapters:[{s,b,c,verses}], parashot}
-export const DATA_VERSION = 1;
+export const DATA_VERSION = 2;
 export const loadChapter = (s) => get(`data/ch/${String(s).padStart(3, "0")}.json?v=${DATA_VERSION}`);
 export const loadChapterStats = () => get("data/chapter_stats.json");
 

@@ -307,3 +307,4 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .nt-groups button { white-space: normal; line-height: 1.2; padding: 8px 6px; }
 .book-tabs.nt-books { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
 .book-tabs.nt-books button .ar { line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.nt-groups button:last-child:nth-child(odd) { grid-column: 1 / -1; }

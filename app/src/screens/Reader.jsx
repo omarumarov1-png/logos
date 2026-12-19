@@ -9,7 +9,7 @@ import { t } from "../i18n";
 const pct = (stat, known) => { let n = 0; for (const id in stat.c) if (known[id]) n += stat.c[id]; return n / stat.t; };
 
 // New Testament in its four traditional sections → books → chapter grid
-const GROUPS = [[1, 4, "Евангелия", "Gospels"], [5, 12, "Деяния и Соборные послания", "Acts & Catholic Epistles"], [13, 26, "Послания ап. Павла", "Epistles of Paul"], [27, 27, "Апокалипсис", "Revelation"]];
+const GROUPS = [[1, 4, "Евангелия", "Gospels"], [5, 12, "Деяния и Соборные послания", "Acts & Catholic Epistles"], [13, 26, "Послания ап. Павла", "Epistles of Paul"], [27, 27, "Апокалипсис", "Revelation"], [28, 28, "Псалтирь (Септуагинта)", "Psalter (Septuagint)"]];
 export function SurahList({ data, go }) {
   const st = useStore(); const [stats, setStats] = useState(null); const { books, chapters } = data.books;
   const [open, setOpen] = useState(() => { try { return +sessionStorage.getItem("logos-book") || 1; } catch { return 1; } });
@@ -52,7 +52,7 @@ export function Surah({ data, s, v, go }) {
         <span className="rh-title"><b>{en ? b.en : b.ru} {c.c}</b><small>{Math.round((kn / tot) * 100)}% {t("understood")}</small></span>
         <span className="rh-prog"><i style={{ width: `${(kn / tot) * 100}%` }} /></span>
       </div>
-      <SurahBanner ar={`${b.he} ${toHeb(c.c)}`} sub={`${en ? b.en : b.ru} · ${t("chapter")} ${c.c} · ${c.verses} ${t("verses")}`} num={c.c} />
+      <SurahBanner ar={`${b.b === 28 ? "Ψαλμὸς" : b.he} ${toHeb(c.c)}`} sub={`${en ? b.en : b.ru} · ${b.b === 28 ? (en ? "Psalm" : "Псалом") : t("chapter")} ${c.c} · ${c.verses} ${t("verses")}`} num={c.c} />
       <div className="view-bar">
         <div className="seg">{[["text", t("viewText")], ["words", t("viewWords")]].map(([k, l]) => <button key={k} aria-pressed={view === k} onClick={() => setSetting("view", k)}>{l}</button>)}</div>
         <button className={"chip-toggle" + (st.settings.showTr ? " on" : "")} onClick={() => setSetting("showTr", !st.settings.showTr)}>{t("trShow")}</button>

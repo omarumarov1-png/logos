@@ -8,12 +8,12 @@ const PARTS = () => [
   { cache: "nt-text-v1", urls: __OFFLINE__.ch.map((p) => abs(`${p}?v=${DATA_VERSION}`)) },
   ];
 const S = {
-  ru: { title: "Офлайн", hint: "Скачайте один раз — и Логос работает без интернета: весь Новый Завет с переводами.",
+  ru: { title: "Офлайн", hint: "Скачайте один раз — и Логос работает без интернета: Новый Завет и Псалтирь с переводами.",
     install: "Установить приложение", installed: "Приложение установлено ✓", iosHow: "Чтобы установить: в Safari нажмите «Поделиться» ↑, затем «На экран „Домой“».", otherHow: "Чтобы установить: в меню браузера выберите «Установить приложение» или «Добавить на главный экран».",
-    pack: "Весь Новый Завет", sub: "260 глав, греческий текст и переводы", get: "Скачать", retry: "Докачать", stop: "Пауза", del: "Удалить", ready: "Всё сохранено — можно без интернета", of: "из", failed: "не скачалось", used: "Занято на устройстве" },
-  en: { title: "Offline", hint: "Download once and Logos works without internet: the whole New Testament with translations.",
+    pack: "Новый Завет и Псалтирь", sub: "411 глав: Новый Завет и Псалтирь, греческий текст и переводы", get: "Скачать", retry: "Докачать", stop: "Пауза", del: "Удалить", ready: "Всё сохранено — можно без интернета", of: "из", failed: "не скачалось", used: "Занято на устройстве" },
+  en: { title: "Offline", hint: "Download once and Logos works without internet: the New Testament and Psalter with translations.",
     install: "Install the app", installed: "App installed ✓", iosHow: "To install: in Safari tap Share ↑, then “Add to Home Screen”.", otherHow: "To install: choose “Install app” or “Add to Home screen” in the browser menu.",
-    pack: "The whole New Testament", sub: "260 chapters, Greek text and translations", get: "Download", retry: "Resume", stop: "Pause", del: "Delete", ready: "All saved — works without internet", of: "of", failed: "failed", used: "Used on this device" },
+    pack: "New Testament and Psalter", sub: "411 chapters: New Testament and Psalter, Greek text and translations", get: "Download", retry: "Resume", stop: "Pause", del: "Delete", ready: "All saved — works without internet", of: "of", failed: "failed", used: "Used on this device" },
 };
 export default function Offline() {
   const st = useStore().settings; const L = S[st.lang] || S.ru; const inst = useInstall();
