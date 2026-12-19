@@ -6,6 +6,7 @@ import { DATA_VERSION } from "../data";
 /* global __OFFLINE__ */
 const PARTS = () => [
   { cache: "nt-text-v1", urls: __OFFLINE__.ch.map((p) => abs(`${p}?v=${DATA_VERSION}`)) },
+  { cache: "logos-audio-v1", urls: __OFFLINE__.audio.map((p) => abs(p)) },
   ];
 const S = {
   ru: { title: "Офлайн", hint: "Скачайте один раз — и Логос работает без интернета: Новый Завет и Псалтирь с переводами.",
