@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "../store";
-import { abs, countCached, download, removeAll, persist, usage, mb, useInstall } from "../offline";
+import { abs, removeAll, usage, mb, useInstall, checkAll, useAll } from "../offline";
+import OfflineCard from "./OfflineCard";
 import { DATA_VERSION } from "../data";
 
 /* global __OFFLINE__ */
-const PARTS = () => [
+export const PARTS = () => [
   { cache: "nt-text-v1", urls: __OFFLINE__.ch.map((p) => abs(`${p}?v=${DATA_VERSION}`)) },
   { cache: "logos-audio-v1", urls: __OFFLINE__.audio.map((p) => abs(p)) },
   ];
@@ -16,34 +17,20 @@ const S = {
     install: "Install the app", installed: "App installed ✓", iosHow: "To install: in Safari tap Share ↑, then “Add to Home Screen”.", otherHow: "To install: choose “Install app” or “Add to Home screen” in the browser menu.",
     pack: "New Testament and Psalter", sub: "411 chapters: New Testament and Psalter, Greek text and translations", get: "Download", retry: "Resume", stop: "Pause", del: "Delete", ready: "All saved — works without internet", of: "of", failed: "failed", used: "Used on this device" },
 };
+export const ALL = { getParts: async () => PARTS(), size: 30e6, what: (lang) => (lang === "en" ? "The whole New Testament, translations, lessons and all audio" : "Весь Новый Завет, переводы, уроки и весь звук") };
 export default function Offline() {
-  const st = useStore().settings; const L = S[st.lang] || S.ru; const inst = useInstall();
-  const [stat, setStat] = useState({ h: 0, n: 0 }); const [run, setRun] = useState(null); const [use, setUse] = useState(null); const ctl = useRef(null);
-  const refresh = async () => { let h = 0, n = 0; for (const p of PARTS()) { h += await countCached(p.cache, p.urls); n += p.urls.length; } setStat({ h, n }); setUse(await usage()); };
-  useEffect(() => { refresh(); return () => ctl.current && ctl.current.abort(); }, []);
-  const start = async () => {
-    persist(); const ac = new AbortController(); ctl.current = ac;
-    const parts = PARTS(); const total = parts.reduce((a, p) => a + p.urls.length, 0); let base = 0, failed = 0;
-    try { for (const p of parts) { const r = await download(p.cache, p.urls, (d, n, f) => setRun({ d: base + d, n: total, f: failed + f }), ac.signal); base += p.urls.length; failed += r.failed; if (ac.signal.aborted) break; } } catch { /* */ }
-    setRun(null); ctl.current = null; refresh();
-  };
-  const del = async () => { for (const p of PARTS()) await removeAll(p.cache, p.urls); refresh(); };
-  const full = stat.n && stat.h >= stat.n; const pct = run ? Math.floor((run.d / run.n) * 100) : stat.n ? Math.floor((stat.h / stat.n) * 100) : 0;
+  const st = useStore().settings; const L = S[st.lang] || S.ru; const inst = useInstall(); const a = useAll();
+  const [use, setUse] = useState(null);
+  useEffect(() => { usage().then(setUse); }, [a.have, a.run]);
+  const full = a.checked && a.total > 0 && a.have >= a.total && !a.run;
+  const del = async () => { for (const p of PARTS()) await removeAll(p.cache, p.urls); checkAll(ALL.getParts); };
   return (
     <div className="set col offline">
       <span>{L.title}</span>
       <p className="muted small">{L.hint}</p>
       {inst.installed ? <p className="small ok">{L.installed}</p> : inst.canPrompt ? <button className="btn" onClick={inst.prompt}>{L.install}</button> : <p className="small muted">{inst.ios ? L.iosHow : L.otherHow}</p>}
-      <div className="pack">
-        <div className="pack-head"><b>{L.pack}</b><em>{mb(20e6)}</em></div>
-        <p className="muted small">{L.sub}</p>
-        <div className="pack-bar"><i style={{ width: pct + "%" }} /></div>
-        <div className="pack-row">
-          <span className="small">{full ? `✓ ${L.ready}` : run ? `${run.d} ${L.of} ${run.n}${run.f ? ` · ${run.f} ${L.failed}` : ""}` : stat.h ? `${pct}%` : ""}</span>
-          {run ? <button className="btn ghost sm" onClick={() => ctl.current && ctl.current.abort()}>{L.stop}</button>
-            : !full ? <button className="btn sm" onClick={start}>{stat.h ? L.retry : L.get}</button> : <button className="btn ghost sm" onClick={del}>{L.del}</button>}
-        </div>
-      </div>
+      <OfflineCard {...ALL} />
+      {full && <button className="btn ghost sm" onClick={del}>{L.del}</button>}
       {use && use.usage > 0 && <p className="muted small">{L.used}: {mb(use.usage)}</p>}
     </div>
   );

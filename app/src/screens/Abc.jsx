@@ -8,6 +8,7 @@ import { loadReading, readPhraseAudio, readVerseAudio, readWordAudio, refLabel }
 import { play, setRate, stop } from "../audio";
 import { finishAbc, finishRead, getState, markVerse, useStore } from "../store";
 import { t } from "../i18n";
+import { useTop } from "../top";
 const shuffle = (a) => [...a].sort(() => Math.random() - 0.5);
 const en = () => getState().settings.lang === "en";
 const wordMeaning = (w) => (en() || !w.ru ? w.en : w.ru.split(/[;(]/)[0].trim());
@@ -83,8 +84,8 @@ function buildQ(ws, silent) {
 }
 export function AbcWords({ idx, go }) {
   const st = useStore(); const [R, err] = useReading();
-  const [step, setStep] = useState(0); const [shown, setShown] = useState(false);
-  const [qi, setQi] = useState(0); const [pick, setPick] = useState(null); const [right, setRight] = useState(0); const [doneR, setDoneR] = useState(null);
+  const [step, setStep] = useState(0); useTop(step); const [shown, setShown] = useState(false);
+  const [qi, setQi] = useState(0); useTop(qi); const [pick, setPick] = useState(null); const [right, setRight] = useState(0); const [doneR, setDoneR] = useState(null);
   const advT = useRef(null); const nextRef = useRef(null); useEffect(() => () => clearTimeout(advT.current), []);
   const L = R && R.lessons[idx];
   const qs = useMemo(() => (L ? buildQ(L.w, st.settings.silent || st.settings.muted) : []), [L]);
@@ -230,7 +231,7 @@ export function AbcAlef({ go }) {
 // ---------- shared drill for phrases and lines ----------
 // kinds: tl (Hebrew → pick reading), hear (audio → pick Hebrew), build (put the words in order), find (tap the word read as …), verse (audio → pick the verse)
 function Drill({ qs, top, onDone }) {
-  const [qi, setQi] = useState(0); const [pick, setPick] = useState(null); const [built, setBuilt] = useState([]); const [right, setRight] = useState(0);
+  const [qi, setQi] = useState(0); useTop(qi); const [pick, setPick] = useState(null); const [built, setBuilt] = useState([]); const [right, setRight] = useState(0);
   const advT = useRef(null); const nextRef = useRef(null); useEffect(() => () => clearTimeout(advT.current), []);
   const q = qs[qi];
   useEffect(() => { setPick(null); setBuilt([]); if (q && (q.kind === "hear" || q.kind === "verse" || q.kind === "build") && q.audio) play(q.audio, null, { auto: true }); }, [qi]);
@@ -285,7 +286,7 @@ function phraseQs(G, silent) {
   return shuffle(qs).slice(0, silent ? 10 : 14);
 }
 export function AbcPhrases({ data, idx, go }) {
-  const st = useStore(); const [R, err] = useReading(); const [step, setStep] = useState(0); const [res, setRes] = useState(null);
+  const st = useStore(); const [R, err] = useReading(); const [step, setStep] = useState(0); useTop(step); const [res, setRes] = useState(null);
   const G = R && R.phrases && R.phrases[idx];
   const qs = useMemo(() => (G ? phraseQs(G, st.settings.silent || st.settings.muted) : []), [G]);
   if (!R) return <Loading err={err} />;
@@ -325,7 +326,7 @@ function lineQs(vs, all, silent) {
   return shuffle(qs);
 }
 export function AbcLines({ data, idx, go }) {
-  const st = useStore(); const [R, err] = useReading(); const [step, setStep] = useState(0); const [res, setRes] = useState(null);
+  const st = useStore(); const [R, err] = useReading(); const [step, setStep] = useState(0); useTop(step); const [res, setRes] = useState(null);
   const L = R && R.lines && R.lines[idx];
   const vs = useMemo(() => { if (!L) return []; const all = [...R.famous, ...R.short, ...(R.more || [])]; return L.v.map((k) => all.find((v) => v.k === k)); }, [L]);
   const qs = useMemo(() => (vs.length ? lineQs(vs, null, st.settings.silent || st.settings.muted) : []), [vs]);

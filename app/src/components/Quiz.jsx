@@ -7,11 +7,12 @@ import { grade, setSetting, useStore } from "../store";
 import { play } from "../audio";
 import SegWord from "./SegWord";
 import SilentBtn from "./SoundBtn";
+import { useTop } from "../top";
 const buzz = (ms) => { try { navigator.vibrate && navigator.vibrate(ms); } catch { /* not supported */ } };
 
 // Runs a list of questions; calls onDone({right, total}) at the end.
 export default function Quiz({ questions, lemmasById, onDone, onExit }) {
-  const [i, setI] = useState(0);
+  const [i, setI] = useState(0); useTop(i);
   const [picked, setPicked] = useState(null);   // option index
   const [score, setScore] = useState({ right: 0, total: 0 });
   const q = questions[i];
